@@ -22,7 +22,7 @@
       text-align: center;
       color: #fff;
       font-family: "PT Sans", sans-serif;
-      box-shadow: rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
       transition: transform 0.3s ease;
     }
 
@@ -55,7 +55,13 @@
       color: #bbb;
       word-wrap: break-word;
     }
-    .movie_buttons a {
+
+    .movie_buttons{
+        display: flex;
+        justify-content: center;
+    }
+
+    .movie_buttons a, .delete_form {
       display: inline-block;
       margin: 5px;
       padding: 8px 12px;
@@ -67,15 +73,27 @@
       transition: background-color 0.3s ease;
     }
 
-    .movie_buttons a:hover {
-            background-color: #777;
+    .movie_buttons .delete_form button{
+        text-transform: uppercase;
+        background-color: transparent;
+        color: white;
+        transition: background-color 0.3s ease;
     }
 
-    .movie_buttons .delete {
+    .movie_buttons a:hover {
+     background-color: #777;
+    }
+
+
+    .movie_buttons .delete_form {
       background-color: #B20710;
     }
+    button{
+        border: none;
+        cursor: pointer;
+        }
 
-    .movie_buttons .delete:hover {
+    .movie_buttons .delete_form:hover {
       background-color: #8c060d;
     }
     </style>
@@ -84,7 +102,6 @@
 {% block content %}
 <h1>Каталог фільмів</h1>
     <form method="GET" class="styled_form">
-        {% csrf_token %}
         {{ form.as_table }}
         <button type="submit">Пошук</button>
     </form>
@@ -103,7 +120,14 @@
              </a>
         <div class="movie_buttons">
             <a href="{% url 'app:update_movie' movie.id %}">Редагувати</a>
-            <a href="{% url 'app:delete_movie' movie.id %}" class="delete">Видалити</a>
+            <form method="POST"
+                  action="{% url 'app:delete_movie' movie.id %}"
+                  class="delete_form"
+                  data-title="{{ movie.title }}"
+                  onsubmit="return confirm('Ви впевнені, що хочете видалити фільм «' + this.dataset.title + '»?');">
+                {% csrf_token %}
+                <button type="submit">Видалити</button>
+            </form>
         </div>
     </div>
     {% endfor %}
