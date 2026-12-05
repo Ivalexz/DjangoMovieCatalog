@@ -7,6 +7,7 @@ from world_of_movies.app.models import Movie
 from world_of_movies.app.serializers import MovieSerializer
 
 from datetime import date
+from django.views.decorators.http import require_POST
 
 
 def get_all_movies(request): # функція і фільтрує і виводить усі фільми
@@ -67,8 +68,9 @@ def add_movie(request):
     }
     return render(request, "app/add_movie.html", context)
 
+@require_POST
 def delete_movie(request, movie_id):
-    movie = Movie.objects.get(id=movie_id)
+    movie = get_object_or_404(Movie, id=movie_id)
     movie.delete()
     return redirect('app:get_all_movies')
 
